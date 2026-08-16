@@ -42,6 +42,14 @@
 >
 > 「没错 是五条赢了」
 
+### 预览
+
+![预览 1](assets/preview-1.png)
+
+![预览 2](assets/preview-2.png)
+
+![预览 3](assets/preview-3.png)
+
 ### 安装
 
 需要已安装 DSH 且 `dsh web` 可正常启动。
