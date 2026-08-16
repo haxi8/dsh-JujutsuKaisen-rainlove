@@ -4,7 +4,7 @@ Animated video background plugin for the [DeepSeek Harness](https://github.com/a
 
 English | [中文](README.md)
 
-## What it does
+### What it does
 
 - A full-screen looping video sits behind the dsh web interface (muted by default, per browser autoplay policy).
 - A small floating control (bottom-right) carries: a restore-original button, play/stop, mute, one occlusion slider and a volume slider; all choices are remembered.
@@ -16,7 +16,7 @@ English | [中文](README.md)
 - Works with the [dsh-web-ui](https://github.com/zhu1090093659/dsh-web-ui) skin center background controls: the occlusion slider (`背景遮挡`) and backdrop blur still apply to the video, because the layer sits behind the skin-center blur element.
 - The host serves the video over a read-only, same-origin-fenced route with Range support; no video data is embedded in the JS bundle.
 
-## Install
+### Install
 
 Requires DSH with `dsh web` working.
 
@@ -37,22 +37,22 @@ dsh plugin --profile web add dsh-video-bg
 
 Replace the packaged video with your own: drop a compressed loop at `assets/background.mp4` (MP4 / H.264, 1440p or lower, ~10-15 s loop recommended) and rebuild, or fork this repo.
 
-## Config
+### Config
 
 No configuration. Replace the asset to change the video.
 
-## Known limitations
+### Known limitations
 
 - Opacity slider: 0 = the tuned see-through look (same level as the right panel), 100 = fully opaque, background completely blocked. Readability at 0 is carried by a light veil (plus the skin-center occlusion slider when you want it darker). Pairing with a translucent skin (e.g. `whale-song` from dsh-web-ui) is optional — it adds a frosted-glass look on top.
 - Browsers block unmuted autoplay: audio starts muted; click the floating button to hear it.
 - A video backdrop continuously uses GPU decode; keep the source short and low-resolution. The tab-hidden pause is the main safeguard.
 - Only one video is supported per install.
 
-## Security model
+### Security model
 
 The host route (`/api/video-bg/video.mp4`) is GET/HEAD only, streams the single fixed packaged file (no path input), and rejects cross-site requests (Sec-Fetch-Site / Origin fence), mirroring the dsh-web-ui skin-center policy. No credentials, no user data, no remote execution.
 
-## Demo
+### Demo
 
 1. Start `dsh web` and open the GUI.
 2. Refresh the page — the video plays behind the interface, muted.
@@ -60,6 +60,6 @@ The host route (`/api/video-bg/video.mp4`) is GET/HEAD only, streams the single 
 4. Hide the tab for a few seconds and return — playback resumes (it was paused in the background).
 5. In the skin-center background controls, drag `背景遮挡` to veil the video, or set a backdrop blur.
 
-## License
+### License
 
 Apache-2.0 — see [LICENSE](LICENSE).
