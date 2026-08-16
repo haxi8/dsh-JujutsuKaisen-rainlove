@@ -52,24 +52,7 @@
 
 ### 安装
 
-需要已安装 DSH 且 `dsh web` 可正常启动。
-
-从本地目录安装（开发/自托管）：
-
-```sh
-pnpm install
-pnpm build
-dsh plugin --profile web add link:$(pwd)
-# 重启 dsh web，然后刷新浏览器页面
-```
-
-从 npm 安装（发布后）：
-
-```sh
-dsh plugin --profile web add dsh-video-bg
-```
-
-替换成你自己的视频：把压缩好的循环片段放到 `assets/background.mp4`（MP4 / H.264，1440p 或更低，建议 10~15 秒循环）后重新构建，或直接 fork 本仓库。
+dsh plugin --profile web add git+https://github.com/haxi8/dsh-JujutsuKaisen-rainlove.git
 
 ### 配置
 
