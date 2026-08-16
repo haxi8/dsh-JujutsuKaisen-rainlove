@@ -1,81 +1,65 @@
 # dsh-video-bg
 
-Animated video background plugin for the [DeepSeek Harness](https://github.com/anywhere-labs/deepseek-harness) (DSH) web GUI: plays a looping video behind the interface, GPU-friendly by design.
+为 [DeepSeek Harness](https://github.com/anywhere-labs/deepseek-harness)（DSH）Web GUI 打造的动画视频背景插件：在界面背后播放循环视频，GPU 友好的设计。
 
-English | [中文](README.zh.md)
+[English](README.zh.md) | 中文
 
-## Why you need this
+## 功能
 
-Your IDE deserves better than a boring flat colour. dsh-video-bg puts a looping
-cinema behind your DeepSeek Harness web GUI: fight a bug while watching a fight
-scene. The video is extremely well-behaved — it pauses when you tab away,
-because it respects your work-life balance more than you do.
+- 全屏循环视频垫在 dsh web 界面背后（默认静音，浏览器自动播放策略要求）。
+- 右下角小浮动控件：还原原背景按钮、播放/停止、喇叭静音、**一个背景遮挡滑杆**、音量滑杆，全部会被记住。
+- **「还原原背景」按钮**：一键关闭整个视频背景（视频层+透出全部移除），回到皮肤/官方的原始外观；再点一次恢复视频。
+- **背景遮挡滑杆一把走完"透明→完全挡住"全程**：0 = 最透明（与右侧面板同一透出程度，文字背景也保持半透明、无压暗，视频明亮）；100 = 完全遮挡（表面全不透明 + 全遮罩，背景彻底被挡住）。同步驱动 `--dsh-video-bg-scale`（表面/文字背景透明度）与 `--dsw-skin-scrim`（遮罩）——一个旋钮控制**主界面**；**右侧面板保持它自己的原始外观，不跟随滑杆**，也不改动任何其他插件。
+- 内置素材为 1440p / 30fps 循环视频；换成自己的视频 = 替换 `assets/background.mp4`。
+- 标签页隐藏时暂停播放（解码归零——最大的 GPU/CPU 节省），回到页面自动恢复。
+- `prefers-reduced-motion` 用户只看到静态遮罩，不播放。
+- 与 [dsh-web-ui](https://github.com/zhu1090093659/dsh-web-ui) 皮肤中心的背景控件兼容：`背景遮挡` 滑块与背景模糊对视频同样生效（视频层位于皮肤中心模糊层之下）。
+- 视频由宿主通过只读、同源隔离、支持 Range 的 HTTP 路由提供，不把视频数据塞进 JS bundle。
 
-Selling points, self-sold:
+## 安装
 
-- 1440p action, muted by default (we didn't want to scare your colleagues).
-- One slider from "see-through like the right panel" to "nope, fully blocked".
-- A play/pause button, a mute toggle, a volume knob, a progress bar — a whole
-  media player hiding in the corner of your IDE.
-- `prefers-reduced-motion` users get a zen static veil instead. We are
-  considerate like that.
+需要已安装 DSH 且 `dsh web` 可正常启动。
 
-## What it does
-
-- A full-screen looping video sits behind the dsh web interface (muted by default, per browser autoplay policy).
-- A small floating control (bottom-right) carries: a restore-original button, play/stop, mute, one occlusion slider and a volume slider; all choices are remembered.
-- The restore button turns the video background completely OFF (video layer + translucency removed) and returns the exact original look; click again to bring it back.
-- The single occlusion slider (背景遮挡) walks the whole see-through → blocked range: 0 = most transparent, the same level as the aionui right panel (surfaces keep their tuned translucent alpha incl. text backgrounds, no veil — the video is bright); 100 = fully occluded, the background completely blocked (surfaces fully opaque + a full veil). It drives `--dsh-video-bg-scale` and `--dsw-skin-scrim` in sync, so one knob controls the main interface — the aionui right panel keeps its own unmodified look, and no other plugin's behaviour is changed.
-- The shipped asset is a 1440p / 30 fps loop; replace it with your own video at `assets/background.mp4`.
-- Playback pauses while the tab is hidden (decode drops to zero — the biggest GPU/CPU saving) and resumes on return.
-- `prefers-reduced-motion` users get the static veil only, no playback.
-- Works with the [dsh-web-ui](https://github.com/zhu1090093659/dsh-web-ui) skin center background controls: the occlusion slider (`背景遮挡`) and backdrop blur still apply to the video, because the layer sits behind the skin-center blur element.
-- The host serves the video over a read-only, same-origin-fenced route with Range support; no video data is embedded in the JS bundle.
-
-## Install
-
-Requires DSH with `dsh web` working.
-
-From a local checkout (development / self-hosted):
+从本地目录安装（开发/自托管）：
 
 ```sh
 pnpm install
 pnpm build
 dsh plugin --profile web add link:$(pwd)
-# restart dsh web, then refresh the browser page
+# 重启 dsh web，然后刷新浏览器页面
 ```
 
-From npm (once published):
+从 npm 安装（发布后）：
 
 ```sh
 dsh plugin --profile web add dsh-video-bg
 ```
 
-Replace the packaged video with your own: drop a compressed loop at `assets/background.mp4` (MP4 / H.264, 1440p or lower, ~10-15 s loop recommended) and rebuild, or fork this repo.
+替换成你自己的视频：把压缩好的循环片段放到 `assets/background.mp4`（MP4 / H.264，1440p 或更低，建议 10~15 秒循环）后重新构建，或直接 fork 本仓库。
 
-## Config
+## 配置
 
-No configuration. Replace the asset to change the video.
+无配置项。换视频 = 替换资产文件。
 
-## Known limitations
+## 已知限制
 
-- Opacity slider: 0 = the tuned see-through look (same level as the right panel), 100 = fully opaque, background completely blocked. Readability at 0 is carried by a light veil (plus the skin-center occlusion slider when you want it darker). Pairing with a translucent skin (e.g. `whale-song` from dsh-web-ui) is optional — it adds a frosted-glass look on top.
-- Browsers block unmuted autoplay: audio starts muted; click the floating button to hear it.
-- A video backdrop continuously uses GPU decode; keep the source short and low-resolution. The tab-hidden pause is the main safeguard.
-- Only one video is supported per install.
+- 不透明度滑杆：0 = 调好的半透明观感（与右侧面板同一程度），100 = 完全不透明、背景被完全挡住。0 档可读性由轻量遮罩承载（想要更暗用皮肤中心的 `背景遮挡`）。搭配半透明皮肤（如 dsh-web-ui 的 `鲸吟 whale-song`）是可选增强，会再加一层磨砂质感。
+- 浏览器禁止带声音自动播放：音频默认静音，点右下角按钮开启。
+- 视频背景持续占用 GPU 解码，素材请保持短小低分辨率；标签页隐藏暂停是主要防线。
+- 每份安装只支持一个视频。
 
-## Security model
+## 安全模型
 
-The host route (`/api/video-bg/video.mp4`) is GET/HEAD only, streams the single fixed packaged file (no path input), and rejects cross-site requests (Sec-Fetch-Site / Origin fence), mirroring the dsh-web-ui skin-center policy. No credentials, no user data, no remote execution.
+宿主路由（`/api/video-bg/video.mp4`）仅 GET/HEAD，只流式返回包内固定的单个文件（无路径输入），并拒绝跨站请求（Sec-Fetch-Site / Origin 围栏），与 dsh-web-ui 皮肤中心策略一致。不涉及凭据、用户数据或远程执行。
 
-## Demo
+## 演示
 
-1. Start `dsh web` and open the GUI.
-2. Refresh the page — the video plays behind the interface, muted.
-3. Use the floating control (bottom-right): the monitor button restores the original background (click again to show video), the play/pause button stops or resumes, the speaker icon toggles mute, the occlusion slider walks the whole range (0 = transparent like the right panel, 100 = fully blocked), the last slider sets the volume.
-4. Hide the tab for a few seconds and return — playback resumes (it was paused in the background).
-5. In the skin-center background controls, drag `背景遮挡` to veil the video, or set a backdrop blur.
+1. 启动 `dsh web` 打开界面。
+2. 刷新页面——视频在界面背后播放，静音。
+3. 用右下角浮动控件：显示器图标按钮还原原背景（再点恢复视频）、播放/停止按钮控制启停、喇叭开/关声音、**背景遮挡滑杆**（0 = 最透明同右侧面板，100 = 完全挡住）、最后一个滑杆调音量。
+4. 隐藏标签页几秒再回来——播放自动恢复（后台时已暂停）。
+5. 在皮肤中心背景控件里拖 `背景遮挡` 压暗视频，或设置背景模糊。
 
-## License
+## 许可证
 
-Apache-2.0 — see [LICENSE](LICENSE).
+Apache-2.0 — 见 [LICENSE](LICENSE)。
